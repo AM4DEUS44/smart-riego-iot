@@ -1,0 +1,87 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        "estado": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+          ".validate": "newData.hasChildren(['humedad','modo','bombaEncendida','umbral','fechaHora'])",
+          "humedad": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "modo": {
+            ".validate": "newData.val() === 'AUTO' || newData.val() === 'MANUAL'"
+          },
+          "bombaEncendida": {
+            ".validate": "newData.isBoolean()"
+          },
+          "umbral": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "fechaHora": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "historial": {
+          ".indexOn": [
+            "fechaHora"
+          ],
+          "$registro": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['humedad','modo','bombaEncendida','umbral','fechaHora','eventoBomba'])",
+            "humedad": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "modo": {
+              ".validate": "newData.val() === 'AUTO' || newData.val() === 'MANUAL'"
+            },
+            "bombaEncendida": {
+              ".validate": "newData.isBoolean()"
+            },
+            "umbral": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "fechaHora": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > 0"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "eventoBomba": {
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        },
+        "ordenes": {
+          ".indexOn": [
+            "fechaHora"
+          ],
+          "$id": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && $id.matches(/^[0-9a-f]{8}$/) && ((!newData.exists() && (data.child('estado').val() === 'confirmada' || data.child('estado').val() === 'rechazada')) || (!data.exists() && newData.child('estado').val() === 'pendiente' && newData.child('vence').val() > now && newData.child('vence').val() <= now + 15000 && newData.child('fechaHora').val() >= now - 1000) || (data.exists() && newData.child('accion').val() === data.child('accion').val() && newData.child('fechaHora').val() === data.child('fechaHora').val() && newData.child('vence').val() === data.child('vence').val() && ((data.child('estado').val() === 'pendiente' && newData.child('estado').val() === 'enviada' && data.child('vence').val() > now) || (data.child('estado').val() === 'enviada' && (newData.child('estado').val() === 'confirmada' || newData.child('estado').val() === 'rechazada')))))",
+            ".validate": "newData.hasChildren(['accion','estado','fechaHora','vence'])",
+            "accion": {
+              ".validate": "newData.isString() && newData.val().matches(/^(AUTO|MANUAL|ON|OFF|TH=(0|[1-9][0-9]?|100))$/)"
+            },
+            "estado": {
+              ".validate": "newData.val() === 'pendiente' || newData.val() === 'enviada' || newData.val() === 'confirmada' || newData.val() === 'rechazada'"
+            },
+            "fechaHora": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > 0"
+            },
+            "vence": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
